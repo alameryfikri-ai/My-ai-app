@@ -1,3 +1,4 @@
+
 name: Build Single HTML to APK
 on: [push, workflow_dispatch]
 
@@ -11,14 +12,14 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install Cordova
         run: npm install -g cordova
 
       - name: Create Cordova Project
         run: |
-          cordova create my-app com.example.myapp "AI App" --template=cordova-template-blank
+          cordova create my-app com.example.myapp "AIApp"
           rm -rf my-app/www/*
           cp index.html my-app/www/index.html
           cd my-app
