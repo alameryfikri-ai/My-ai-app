@@ -18,16 +18,18 @@ jobs:
 
       - name: Create Cordova Project
         run: |
-          cordova create my-app com.example.myapp "AI App"
+          # إنشاء مشروع جديد كلياً وبشكل نظيف
+          cordova create my-app com.example.myapp "AI App" --template=cordova-template-blank
           rm -rf my-app/www/*
-          # نسخ ملف index.html إلى مجلد تطبيق كوردوفا
-          cp index.html my-app/www/
+          # نسخ ملفك الـ HTML ليكون أساس التطبيق
+          cp index.html my-app/www/index.html
           cd my-app
+          # إضافة منصة الأندرويد المستقرة
           cordova platform add android@12.0.0 --no-telemetry
 
       - name: Fix Localhost Connection
         run: |
-          # تعديل الإعدادات لفتح التطبيق محلياً مباشرة وتجنب خطأ الاتصال
+          # تعديل الإعدادات لفتح الملف محلياً ومنع الشاشة البيضاء أو خطأ الاتصال
           sed -i 's|<preference name="hostname" value="localhost" />|<preference name="hostname" value="" />|g' my-app/config.xml || true
           sed -i 's|<content src="index.html" />|<content src="index.html" />\n    <preference name="AndroidInsecureFileModeEnabled" value="true" />|g' my-app/config.xml
 
