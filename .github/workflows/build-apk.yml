@@ -1,0 +1,49 @@
+name: Build Single HTML to APK
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Cordova
+        run: npm install -g cordova
+
+      - name: Create Cordova Project
+        run: |
+          cordova create my-app com.example.myapp "AI App"
+          rm -rf my-app/www/*
+          # نسخ ملف index.html إلى مجلد تطبيق كوردوفا
+          cp index.html my-app/www/
+          cd my-app
+          cordova platform add android@12.0.0 --no-telemetry
+
+      - name: Fix Localhost Connection
+        run: |
+          # تعديل الإعدادات لفتح التطبيق محلياً مباشرة وتجنب خطأ الاتصال
+          sed -i 's|<preference name="hostname" value="localhost" />|<preference name="hostname" value="" />|g' my-app/config.xml || true
+          sed -i 's|<content src="index.html" />|<content src="index.html" />\n    <preference name="AndroidInsecureFileModeEnabled" value="true" />|g' my-app/config.xml
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          cd my-app
+          cordova build android --no-telemetry --device
+
+      - name: Upload APK Download Link
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-android-apk
+          path: my-app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
